@@ -86,7 +86,7 @@ jobs:
         shell: cmd
         run: |
           set PATH=C:\Program Files (x86)\Microsoft Visual Studio\Installer;%PATH%
-          build\build_init.cmd INIT > build_init.log 2>&1
+          call build\build_init.cmd INIT > build_init.log 2>&1
           set RC=%ERRORLEVEL%
           type build_init.log
           exit /b %RC%
