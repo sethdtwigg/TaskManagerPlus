@@ -13,7 +13,7 @@
 #ifndef PH_PHAPPRES_H
 #define PH_PHAPPRES_H
 
-// TaskManagerPlus: product version 0.1.0 (file version 0.1.0.0). The upstream
+// TaskManagerPlus: product version 0.1.1 (file version 0.1.1.0). The upstream
 // build tool overrides these with date-based values; we use fixed ones.
 #ifndef PHAPP_VERSION_MAJOR
 #define PHAPP_VERSION_MAJOR 0
@@ -24,7 +24,7 @@
 #endif
 
 #ifndef PHAPP_VERSION_BUILD
-#define PHAPP_VERSION_BUILD 0
+#define PHAPP_VERSION_BUILD 1
 #endif
 
 #ifndef PHAPP_VERSION_REVISION
