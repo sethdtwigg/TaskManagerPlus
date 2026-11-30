@@ -40,9 +40,9 @@ foreach ($required in 'SystemInformer.exe', 'plugins', 'Resources') {
     if (-not (Test-Path (Join-Path $SourceDir $required))) { throw "Missing $required in $SourceDir (build Release x64 first)." }
 }
 
-# Version from SystemInformer\include\phappres.h (MAJOR.MINOR.REVISION).
+# Product version from SystemInformer\include\phappres.h (MAJOR.MINOR.BUILD, as the app shows it).
 $header = Get-Content (Join-Path $repo 'SystemInformer\include\phappres.h') -Raw
-$parts = foreach ($name in 'MAJOR', 'MINOR', 'REVISION') {
+$parts = foreach ($name in 'MAJOR', 'MINOR', 'BUILD') {
     if ($header -notmatch "#define PHAPP_VERSION_$name (\d+)") { throw "PHAPP_VERSION_$name not found" }
     $Matches[1]
 }
