@@ -9,7 +9,9 @@
 ;     Existing files from %APPDATA%\TaskManagerPlus are copied in once; the originals are
 ;     left as they are.
 ;   All users (admin): installs to Program Files. Program Files is not writable for normal
-;     users, so settings and data stay per user in %APPDATA%\TaskManagerPlus.
+;     users, so there settings and data stay per user in %APPDATA%\TaskManagerPlus. If the
+;     folder is changed to one outside Program Files and Windows (for example C:\Utilities),
+;     the "portable" task is offered in this mode too.
 ; In both modes the install folder can be changed on the "Select Destination Location" page
 ; or with /DIR="...".
 
@@ -31,8 +33,12 @@
 #define PortableSettings "SystemInformer.exe.settings.json"
 #define IfeoKey "SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe"
 
+#ifndef AppGuid
+  #define AppGuid "6B1E3C52-8F0A-4D47-9C2E-5A7D0F3B91C4"
+#endif
+
 [Setup]
-AppId={{6B1E3C52-8F0A-4D47-9C2E-5A7D0F3B91C4}
+AppId={{{#AppGuid}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -61,7 +67,7 @@ SolidCompression=yes
 WizardStyle=modern
 
 [Tasks]
-Name: "portable"; Description: "Keep settings and data in the install folder (recommended)"; Check: not IsAdminInstallMode
+Name: "portable"; Description: "Keep settings and data in the install folder (recommended)"; Check: PortableAllowed
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
@@ -91,6 +97,30 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 [Code]
 const
   EmptySettings = '{}';
+
+function IsUnder(const Path, Root: String): Boolean;
+var
+  R: String;
+begin
+  R := AddBackslash(Lowercase(Root));
+  Result := (Length(R) > 1) and (Copy(AddBackslash(Lowercase(Path)), 1, Length(R)) = R);
+end;
+
+// Portable mode needs a folder the user can write to. Per-user installs always qualify. An
+// all-users install qualifies only outside Program Files and Windows: folders created at the
+// root of a drive (such as C:\Utilities) are writable for signed-in users by default.
+function PortableAllowed(): Boolean;
+var
+  Dir: String;
+begin
+  Result := not IsAdminInstallMode();
+  if Result then
+    Exit;
+  Dir := WizardDirValue();
+  Result := not (IsUnder(Dir, ExpandConstant('{commonpf64}')) or
+                 IsUnder(Dir, ExpandConstant('{commonpf32}')) or
+                 IsUnder(Dir, ExpandConstant('{win}')));
+end;
 
 function IfeoPointsHere(): Boolean;
 var
