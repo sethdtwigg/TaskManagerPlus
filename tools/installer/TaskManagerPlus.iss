@@ -38,7 +38,9 @@
 #endif
 
 [Setup]
-AppId={{{#AppGuid}
+; "{{" is a literal "{" in Inno, so the closing "}" must be written too: the AppId must stay
+; exactly {6B1E3C52-...} or upgrades from 0.1.0 register as a second app.
+AppId={{{#AppGuid}}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
